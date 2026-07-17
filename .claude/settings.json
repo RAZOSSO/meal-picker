@@ -1,0 +1,37 @@
+{
+  "enableAllProjectMcpServers": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "file=$(jq -r '.tool_input.file_path') && case \"$file\" in *.env*|*secret*) echo '{\"decision\":\"deny\",\"reason\":\"Protected file\"}';; *) echo '{\"decision\":\"allow\"}';; esac"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | xargs npx prettier --write 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Check if the task was fully completed. If there are remaining TODO items or untested code, respond with {\"ok\": false, \"reason\": \"description of what remains\"}."
+          }
+        ]
+      }
+    ]
+  }
+}
